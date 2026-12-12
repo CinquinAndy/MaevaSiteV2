@@ -29,7 +29,7 @@
         "@tailwindcss/postcss": "4.3.5",
         "@tailwindcss/typography": "0.5.20",
         "@types/leaflet": "1.9.23",
-        "ai": "5.0.298",
+        "ai": "5.0.299",
         "cheerio": "1.2.0",
         "class-variance-authority": "0.7.1",
         "clsx": "2.1.1",
@@ -77,7 +77,7 @@
     },
   },
   "packages": {
-    "@ai-sdk/gateway": ["@ai-sdk/gateway@2.0.189", "", { "dependencies": { "@ai-sdk/provider": "2.0.5", "@ai-sdk/provider-utils": "3.0.48", "@vercel/oidc": "3.1.0" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-/gKPKoNBZeo+1TCbDd3bGqsMha7cUUEUrih5My0rSqt8Ql7htScfIykgy9/NJV24+HOzsU2+Bfumeia3x3GesQ=="],
+    "@ai-sdk/gateway": ["@ai-sdk/gateway@2.0.190", "", { "dependencies": { "@ai-sdk/provider": "2.0.5", "@ai-sdk/provider-utils": "3.0.48", "@vercel/oidc": "3.1.0" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-lJI3IBtU7PGGRFrVx7KaPJc0ZfCo/jgcXwbnegpt9DfFXRllOuOfjbhcACwExZBAaok33k/jlMY7bZK5DB/KeA=="],
 
     "@ai-sdk/google": ["@ai-sdk/google@2.0.115", "", { "dependencies": { "@ai-sdk/provider": "2.0.5", "@ai-sdk/provider-utils": "3.0.48" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-scjCQfnTtWhoy1PWtiPLkx3rdAgJTtjk/GHfzMfOBHoAsFgGPPMw+3/NkPv6j4824x049mX8NjdWB6DF/zNYgg=="],
 
@@ -959,7 +959,7 @@
 
     "agentkeepalive": ["agentkeepalive@4.6.0", "https://registry.npmjs.com/agentkeepalive/-/agentkeepalive-4.6.0.tgz", { "dependencies": { "humanize-ms": "^1.2.1" } }, "sha512-kja8j7PjmncONqaTsB8fQ+wE2mSU2DJ9D4XKoJ5PFWIdRMa6SLSN1ff4mOr4jCbfRSsxR4keIiySJU0N9T5hIQ=="],
 
-    "ai": ["ai@5.0.298", "", { "dependencies": { "@ai-sdk/gateway": "2.0.189", "@ai-sdk/provider": "2.0.5", "@ai-sdk/provider-utils": "3.0.48", "@opentelemetry/api": "1.9.0" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-RnVC2+Y5nvtCTOcKy/P9HdEswHkQqDEb4N6HgN1XUUMybxJ/j7l/gY7d7bIMU9dui8RDgZJbBrZiXngoxx5FJA=="],
+    "ai": ["ai@5.0.299", "", { "dependencies": { "@ai-sdk/gateway": "2.0.190", "@ai-sdk/provider": "2.0.5", "@ai-sdk/provider-utils": "3.0.48", "@opentelemetry/api": "1.9.0" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-dnUT1RsFruAkPyJXfRRzTM8rYmvOtI4DnkdhcWJgN6VLnmVLioeALPoOPnq8FyhLeIkRDtQhtFgpnjBf1XhFZA=="],
 
     "ajv": ["ajv@8.18.0", "https://registry.npmjs.com/ajv/-/ajv-8.18.0.tgz", { "dependencies": { "fast-deep-equal": "^3.1.3", "fast-uri": "^3.0.1", "json-schema-traverse": "^1.0.0", "require-from-string": "^2.0.2" } }, "sha512-PlXPeEWMXMZ7sPYOHqmDyCJzcfNrUr3fGNKtezX14ykXOEIvyK81d+qydx89KY5O71FKMPaQ2vBfBFI5NHR63A=="],
 
