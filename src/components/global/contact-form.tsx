@@ -236,7 +236,14 @@ export function ContactForm() {
 	}
 
 	return (
-		<form ref={formRef} onSubmit={handleSubmit} onFocus={handleFirstFocus} className="space-y-6" id="contact">
+		// scroll-mt : les liens vers /contact#contact s'arrêtent sous le menu fixe, sans cacher le champ « Nom »
+		<form
+			ref={formRef}
+			onSubmit={handleSubmit}
+			onFocus={handleFirstFocus}
+			className="scroll-mt-40 space-y-6"
+			id="contact"
+		>
 			{/* Nom */}
 			<div className="space-y-2">
 				<Label htmlFor="name">

@@ -1,7 +1,7 @@
 'use client'
 
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { Component, type ReactNode, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
 const vertexShader = `
@@ -116,7 +116,31 @@ interface GlitterFinalProps {
 	className?: string
 }
 
-export default function GlitterFinal({ speed = 1, intensity = 5.0, className = '' }: GlitterFinalProps) {
+/**
+ * Les paillettes sont un décor : sans WebGL (accélération matérielle coupée, certains robots), Canvas lève une erreur
+ * qui, dans le layout, remplaçait tout le site par une page d'erreur. Ici, seul le décor disparaît.
+ */
+class DecorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+	state = { failed: false }
+
+	static getDerivedStateFromError() {
+		return { failed: true }
+	}
+
+	render() {
+		return this.state.failed ? null : this.props.children
+	}
+}
+
+export default function GlitterFinal(props: GlitterFinalProps) {
+	return (
+		<DecorBoundary>
+			<GlitterCanvas {...props} />
+		</DecorBoundary>
+	)
+}
+
+function GlitterCanvas({ speed = 1, intensity = 5.0, className = '' }: GlitterFinalProps) {
 	return (
 		<div
 			className={`fixed z-[60] scale-125 custom-bg inset-0 w-full h-full opacity-50 mix-blend-lighten ${className}`}
