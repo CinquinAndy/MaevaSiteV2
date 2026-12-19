@@ -1,6 +1,6 @@
 # The image of the site: one Next.js server (Payload inside), built by Coolify.
 #
-# - Node 24 LTS, patched (22.23.4 / 24.22.1 / 26.12.1 fix CVE-2026-111497, the Brotli decoder).
+# - Node 26 LTS, patched (22.23.4 / 24.22.1 / 26.12.1 fix CVE-2026-111497, the Brotli decoder).
 #   Both base images are pinned by version AND digest: Renovate proposes the next ones.
 # - The build WRITES to the database named by DATABASE_URI (`bun run build` migrates, then
 #   `next build` reads). Coolify hands the variables to `docker build` as build arguments and
@@ -53,4 +53,9 @@ COPY --from=build --chown=node:node /app ./
 # Never root: `node` is the unprivileged user of the base image.
 USER node
 EXPOSE 3000
+# Health of the container: "the Next server answers" (/api/health/live: no database, no secret).
+# Coolify reads this instruction: on deploy it waits for "healthy" before it sends traffic to the new container,
+# and keeps the previous one when the new one never gets there. Written with node because the image has neither
+# curl nor wget. Keep it on ONE line with these four options: Coolify parses them from this file.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 CMD ["node_modules/.bin/next", "start"]
