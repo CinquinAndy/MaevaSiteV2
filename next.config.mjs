@@ -85,11 +85,12 @@ const nextConfig = {
 			// localhost seulement en développement : en production, l'optimiseur d'images ne doit rien aller
 			// chercher sur le serveur lui-même.
 			...(process.env.NODE_ENV === 'production' ? [] : [{ protocol: 'http', hostname: 'localhost' }]),
+			// Uniquement des hôtes tenus par le site ou son hébergeur : l'optimiseur télécharge et décode tout ce
+			// qu'un hôte autorisé lui sert. Pas d'hôte tiers où n'importe qui peut déposer une image
+			// (voir tests/next-config.test.ts).
 			{ protocol: 'https', hostname: '*.cinquin-maeva.com' },
 			{ protocol: 'https', hostname: 'cinquin-maeva.com' },
 			{ protocol: 'https', hostname: '*.andy-cinquin.fr' },
-			{ protocol: 'https', hostname: 'cdnjs.cloudflare.com' },
-			{ protocol: 'https', hostname: '*.unsplash.com' },
 		],
 		qualities: [75, 90, 95, 100], // Add quality configurations
 	},
