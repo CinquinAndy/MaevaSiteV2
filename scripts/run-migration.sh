@@ -16,8 +16,11 @@ if [ -z "$DATABASE_URI" ]; then
     exit 1
 fi
 
+DATABASE_URI_NO_QUERY="${DATABASE_URI%%\?*}"
+
 echo "🚀 Running gallery migration..."
-echo "📍 Using database: ${DATABASE_URI%%\?*}"
+# Never print the credentials of DATABASE_URI: only what follows the "@" (host, port, database).
+echo "📍 Using database: ${DATABASE_URI_NO_QUERY##*@}"
 echo ""
 
 # Run the SQL migration
