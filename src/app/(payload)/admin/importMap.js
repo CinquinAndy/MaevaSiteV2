@@ -26,8 +26,10 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_d31821d0b2a34ca56bf0920ee1db9ad3 } from '@/components/admin/TutorialsNavLink'
 import { default as default_2c6660d261a6a9e74cd83a751bb1a3ac } from '@/components/admin/DashboardHero'
+import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
+/** @type import('payload').ImportMap */
 export const importMap = {
   "@/components/fields/AltTextGenerator#default": default_f3d30925126ccfadaa4cfb9665f27775,
   "@/components/admin/BulkAltTextGenerator#default": default_a62a4680a03e3fb5c446bfa0d955511e,
@@ -57,5 +59,6 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/TutorialsNavLink#default": default_d31821d0b2a34ca56bf0920ee1db9ad3,
   "@/components/admin/DashboardHero#default": default_2c6660d261a6a9e74cd83a751bb1a3ac,
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }
