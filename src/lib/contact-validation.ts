@@ -30,13 +30,42 @@ export function normalizeSubmissionId(value: unknown): string | undefined {
 
 export type ContactValidationError = {
 	message: string
-	error: 'VALIDATION_ERROR' | 'INVALID_EMAIL'
+	error: 'VALIDATION_ERROR' | 'INVALID_EMAIL' | 'TOO_LONG'
 }
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+/**
+ * Longueurs maximales acceptées, en caractères. Volontairement larges : aucun vrai message ne les atteint.
+ * Sans elles, l'action serveur (appelable sans passer par la page) acceptait des champs de plusieurs mégaoctets,
+ * envoyés tels quels par e-mail.
+ */
+export const CONTACT_MAX_LENGTHS = {
+	name: 200,
+	email: 254,
+	phone: 50,
+	message: 10_000,
+	address: 300,
+	city: 150,
+	postalCode: 20,
+} as const
+
+type LimitedField = keyof typeof CONTACT_MAX_LENGTHS
+
+const TEXT_FIELDS = Object.keys(CONTACT_MAX_LENGTHS) as LimitedField[]
+
 /** Renvoie l'erreur à afficher, ou null si le formulaire est valide. */
 export function validateContactForm(formData: Partial<ContactFormData>): ContactValidationError | null {
+	// L'action reçoit ce que le client envoie, pas forcément ce que le type promet : chaque champ de texte
+	// doit être une chaîne (ou absent), sinon `.trim()` plus bas lèverait une erreur.
+	const fields: Partial<Record<LimitedField, unknown>> = formData ?? {}
+	if (TEXT_FIELDS.some(field => fields[field] != null && typeof fields[field] !== 'string')) {
+		return {
+			message: 'Le formulaire contient une valeur invalide. Rechargez la page puis réessayez.',
+			error: 'VALIDATION_ERROR',
+		}
+	}
+
 	const name = formData.name?.trim()
 	const email = formData.email?.trim()
 	const phone = formData.phone?.trim()
@@ -44,6 +73,17 @@ export function validateContactForm(formData: Partial<ContactFormData>): Contact
 
 	if (!name || !email || !phone || !message) {
 		return { message: 'Veuillez remplir tous les champs obligatoires.', error: 'VALIDATION_ERROR' }
+	}
+
+	if (message.length > CONTACT_MAX_LENGTHS.message) {
+		return {
+			message: `Votre message est trop long (${CONTACT_MAX_LENGTHS.message.toLocaleString('fr-FR')} caractères au maximum). Merci de le raccourcir.`,
+			error: 'TOO_LONG',
+		}
+	}
+
+	if (TEXT_FIELDS.some(field => (formData[field]?.length ?? 0) > CONTACT_MAX_LENGTHS[field])) {
+		return { message: 'Un des champs est trop long. Merci de le raccourcir.', error: 'TOO_LONG' }
 	}
 
 	if (!emailRegex.test(email)) {
