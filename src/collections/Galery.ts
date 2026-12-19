@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { publishedOrLoggedIn } from '@/lib/payload/access'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/payload/revalidate-hook'
 import { seoFields } from '@/lib/payload/seo-fields'
 
@@ -9,7 +10,8 @@ export const Galery: CollectionConfig = {
 		defaultColumns: ['title', 'category', 'publishedDate', 'updatedAt'],
 	},
 	access: {
-		read: () => true,
+		// Sans compte, seuls les documents publiés sont lisibles par l'API (voir src/lib/payload/access.ts).
+		read: publishedOrLoggedIn,
 	},
 	hooks: {
 		afterChange: [revalidateAfterChange],

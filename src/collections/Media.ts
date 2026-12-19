@@ -76,5 +76,9 @@ export const Media: CollectionConfig = {
 			required: false,
 		},
 	],
-	upload: true,
+	upload: {
+		// Images seulement. Un fichier SVG ou HTML envoyé ici serait servi depuis le domaine du site
+		// (/api/media/file/…) et pourrait y exécuter du script : on ne les accepte pas.
+		mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'],
+	},
 }
