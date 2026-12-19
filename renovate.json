@@ -10,12 +10,16 @@
 		"minimumReleaseAge": null,
 		"labels": ["security"]
 	},
-	"major": {
-		"dependencyDashboardApproval": true
+	"lockFileMaintenance": {
+		"enabled": true,
+		"minimumReleaseAge": null,
+		"automerge": true,
+		"automergeType": "pr",
+		"automergeStrategy": "squash"
 	},
 	"packageRules": [
 		{
-			"description": "Fusion automatique des mises à jour mineures et correctives (hors versions 0.x), une fois le délai de 3 jours passé",
+			"description": "Version >= 1.0 : fusion automatique des mises à jour mineures et correctives, après le délai de 3 jours et quand la CI est verte",
 			"matchUpdateTypes": ["minor", "patch"],
 			"matchCurrentVersion": "!/^0/",
 			"automerge": true,
@@ -23,13 +27,22 @@
 			"automergeStrategy": "squash"
 		},
 		{
-			"description": "Jamais de fusion automatique pour une version majeure",
-			"matchUpdateTypes": ["major"],
-			"automerge": false
+			"description": "Version 0.x : seul un correctif fusionne seul, une mineure 0.x attend une personne",
+			"matchUpdateTypes": ["patch"],
+			"matchCurrentVersion": "/^0/",
+			"automerge": true,
+			"automergeType": "pr",
+			"automergeStrategy": "squash"
 		},
 		{
-			"description": "Actions GitHub : jamais de fusion automatique, comme avant leur épinglage par empreinte (une version mineure ou corrective d'action devient sinon fusionnable d'office)",
-			"matchManagers": ["github-actions"],
+			"description": "Version majeure : PR ouverte pour que la CI dise si elle casse, jamais fusionnée seule",
+			"matchUpdateTypes": ["major"],
+			"automerge": false,
+			"addLabels": ["major"]
+		},
+		{
+			"description": "Remplacement d'un paquet par un autre : jamais fusionné seul",
+			"matchUpdateTypes": ["replacement"],
 			"automerge": false
 		}
 	]
