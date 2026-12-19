@@ -3,13 +3,19 @@ name: Tests
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [ main ]
 
 # Jeton en lecture seule : ce workflow ne publie rien et ne pousse rien.
 permissions:
   contents: read
 
+# Un nouveau commit sur une PR remplace le lancement en cours ; sur main, chaque commit est contrôlé.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Contrôles rapides : installation figée, lint et format, typage, tests unitaires.
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -17,8 +23,127 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.5
-      - run: bun install --frozen-lockfile
-      - run: bun run test
+          # Version de bun : celle du champ « packageManager » de package.json.
+          bun-version-file: package.json
+      - name: Installation figée
+        run: bun install --frozen-lockfile
+      - name: Lint et format (Biome)
+        run: bunx biome ci
+      - name: Typage
+        run: bunx tsc --noEmit
+      - name: Tests unitaires
+        run: bun run test
+      - name: importMap de l'admin à jour
+        # Une mise à jour de Payload peut ajouter un composant à l'admin : s'il manque dans le fichier commité,
+        # l'admin l'affiche vide sans aucune erreur au build.
+        run: |
+          bun run generate:importmap
+          git diff --exit-code -- 'src/app/(payload)/admin/importMap.js'
+
+  # Test de fumée : l'image Docker de production est construite puis démarrée, avec une base PostgreSQL et un
+  # stockage S3 jetables, et les pages principales sont interrogées (tests/smoke/check.ts).
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        # Même version que la base de production.
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: smoke
+          POSTGRES_DB: maeva
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+      s3:
+        # Faux stockage S3, avec le bucket « media » créé au démarrage.
+        image: adobe/s3mock:5.2.3
+        env:
+          COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: media
+        ports:
+          - 9090:9090
+    env:
+      # Valeurs de test, sans rapport avec la production : la base et le stockage vivent le temps du job.
+      DATABASE_URI: postgres://postgres:smoke@127.0.0.1:5432/maeva
+      PAYLOAD_SECRET: smoke-test-secret-not-a-real-one
+      REVALIDATE_SECRET: smoke-test-revalidate
+      S3_BUCKET: media
+      S3_ENDPOINT: http://127.0.0.1:9090
+      S3_ACCESS_KEY_ID: smoke
+      S3_SECRET_ACCESS_KEY: smoke
+      S3_REGION: us-east-1
+      NEXT_PUBLIC_SERVER_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Installation figée
+        run: bun install --frozen-lockfile
+      - name: Faux stockage S3 prêt
+        run: |
+          for i in $(seq 1 60); do
+            curl --silent --fail --output /dev/null http://127.0.0.1:9090/media && exit 0
+            sleep 1
+          done
+          echo "Le faux stockage S3 ne répond pas." && exit 1
+      - name: Base de test (schéma et contenus)
+        # Sans REVALIDATE_SECRET : le site ne tourne pas encore, il n'y a rien à régénérer.
+        env:
+          REVALIDATE_SECRET: ""
+        run: bunx tsx tests/smoke/seed.ts
+      - name: Image de production (docker build, comme Coolify)
+        # Le build migre la base puis génère les pages à partir d'elle : il lui faut le réseau de l'hôte.
+        run: >-
+          docker build --network host --tag smoke-app
+          --build-arg DATABASE_URI
+          --build-arg PAYLOAD_SECRET
+          --build-arg REVALIDATE_SECRET
+          --build-arg S3_BUCKET
+          --build-arg S3_ENDPOINT
+          --build-arg S3_ACCESS_KEY_ID
+          --build-arg S3_SECRET_ACCESS_KEY
+          --build-arg S3_REGION
+          --build-arg NEXT_PUBLIC_SERVER_URL
+          --build-arg SOURCE_COMMIT="$GITHUB_SHA"
+          .
+      - name: Démarrage du conteneur, attente du HEALTHCHECK
+        # C'est le contrôle que Coolify attend au déploiement : « healthy », sinon l'ancien conteneur reste.
+        run: |
+          docker run --detach --name smoke-app --network host \
+            --env DATABASE_URI --env PAYLOAD_SECRET --env REVALIDATE_SECRET \
+            --env S3_BUCKET --env S3_ENDPOINT --env S3_ACCESS_KEY_ID --env S3_SECRET_ACCESS_KEY --env S3_REGION \
+            --env NEXT_PUBLIC_SERVER_URL \
+            smoke-app
+          for i in $(seq 1 90); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' smoke-app)
+            if [ "$status" = "healthy" ]; then echo "Conteneur sain après ${i} s." && exit 0; fi
+            if [ "$status" = "unhealthy" ]; then break; fi
+            sleep 1
+          done
+          echo "Le conteneur n'est pas sain (état : $status)." && exit 1
+      - name: Test de fumée (pages principales)
+        run: bun tests/smoke/check.ts http://127.0.0.1:3000
+      - name: Aucune erreur dans le journal du serveur
+        run: |
+          docker logs smoke-app > server.log 2>&1
+          if grep --extended-regexp '⨯|Unhandled|uncaughtException|(Type|Reference|Syntax|Range)Error' server.log; then
+            echo "Le serveur a journalisé une erreur pendant le test." && exit 1
+          fi
+      - name: Journal du serveur
+        if: always()
+        run: docker logs smoke-app 2>&1 | tail --lines 200 || true
