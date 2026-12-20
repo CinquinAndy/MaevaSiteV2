@@ -8,7 +8,16 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!scripts", "!src/migrations", "!**/*.svg"],
+		"includes": [
+			"**",
+			"!scripts",
+			"!src/migrations",
+			"!**/*.svg",
+			"!**/*.md",
+			"!next-env.d.ts",
+			"!src/payload-types.ts",
+			"!src/app/(payload)/admin/importMap.js"
+		],
 		"maxSize": 10485760
 	},
 	"html": {
