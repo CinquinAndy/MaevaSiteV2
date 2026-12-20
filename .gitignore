@@ -1,6 +1,8 @@
 node_modules
 vendor
-.env
+# Tous les fichiers d'environnement (.env, .env.local, .env.production…), sauf le modèle sans valeur.
+.env*
+!.env.example
 .idea
 package-lock.json
 composer.lock

@@ -35,6 +35,9 @@ const nextConfig = {
 		return [
 			// Lien d'un article vers une page de l'ancien site, dont la galerie a changé de nom.
 			{ source: '/mi-ange-mi-demon', destination: '/galerie/collection-mi-ange-mi-demon', permanent: true },
+			// Ancienne adresse WordPress de la prestation mariage : le slug actuel est au pluriel, la recherche
+			// par slug de src/lib/payload/find-page-by-slug.ts ne la retrouve donc pas.
+			{ source: '/maquillage-mariage', destination: '/prestations/maquillages-mariage', permanent: true },
 		]
 	},
 	async headers() {

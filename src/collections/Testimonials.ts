@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { publishedOrLoggedIn } from '@/lib/payload/access'
 
 export const Testimonials: CollectionConfig = {
 	slug: 'testimonials',
@@ -7,7 +8,8 @@ export const Testimonials: CollectionConfig = {
 		defaultColumns: ['name', 'rating', 'source', 'featured', 'updatedAt'],
 	},
 	access: {
-		read: () => true,
+		// Sans compte, seuls les documents publiés sont lisibles par l'API (voir src/lib/payload/access.ts).
+		read: publishedOrLoggedIn,
 	},
 	fields: [
 		{
