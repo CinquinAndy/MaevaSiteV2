@@ -48,7 +48,7 @@
 		"@tailwindcss/postcss": "4.3.5",
 		"@tailwindcss/typography": "0.5.20",
 		"@types/leaflet": "1.9.23",
-		"ai": "5.0.300",
+		"ai": "5.0.301",
 		"class-variance-authority": "0.7.1",
 		"clsx": "2.1.1",
 		"cmdk": "1.1.1",
