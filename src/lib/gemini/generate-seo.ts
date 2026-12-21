@@ -1,4 +1,4 @@
-import { createGoogleGenerativeAI } from '@ai-sdk/google'
+import { createGoogle } from '@ai-sdk/google'
 import { generateText } from 'ai'
 
 interface SeoContent {
@@ -35,7 +35,7 @@ export async function generateSeoContent(context: PageContext): Promise<SeoConte
 			return null
 		}
 
-		const google = createGoogleGenerativeAI({ apiKey })
+		const google = createGoogle({ apiKey })
 		const prompt = buildSeoPrompt(context)
 
 		const { text } = await generateText({
