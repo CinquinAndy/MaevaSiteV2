@@ -24,7 +24,7 @@
 		"upload:avatars": "tsx scripts/upload-avatars-to-payload.ts",
 		"sync:reviews": "bun scrape:reviews && bun clean:reviews && bun import:reviews sync && bun download:avatars && bun upload:avatars"
 	},
-	"packageManager": "bun@1.4.5",
+	"packageManager": "bun@1.5.0",
 	"dependencies": {
 		"@ai-sdk/google": "4.0.146",
 		"@gsap/react": "2.1.2",
