@@ -1,4 +1,5 @@
-import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react'
+import { IconBrandFacebook, IconBrandInstagram } from '@tabler/icons-react'
+import { Mail, MapPin, Phone } from 'lucide-react'
 import Link from 'next/link'
 import { SlideInFromBottom, SlideInFromLeft, SlideInFromRight } from '@/components/animations'
 import { ContactForm } from '@/components/global/contact-form'
@@ -85,7 +86,7 @@ export default function ContactPage() {
 										rel="noopener noreferrer"
 										className="flex items-center gap-4 px-6 py-4 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary transition-all hover:scale-[1.02] group"
 									>
-										<Instagram className="w-6 h-6 group-hover:scale-110 transition-transform" />
+										<IconBrandInstagram className="w-6 h-6 group-hover:scale-110 transition-transform" />
 										<div className="flex-1">
 											<span className="font-semibold block">Instagram</span>
 											<span className="text-xs text-muted-foreground">@makeup.artist.dream</span>
@@ -97,7 +98,7 @@ export default function ContactPage() {
 										rel="noopener noreferrer"
 										className="flex items-center gap-4 px-6 py-4 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary transition-all hover:scale-[1.02] group"
 									>
-										<Facebook className="w-6 h-6 group-hover:scale-110 transition-transform" />
+										<IconBrandFacebook className="w-6 h-6 group-hover:scale-110 transition-transform" />
 										<div className="flex-1">
 											<span className="font-semibold block">Facebook</span>
 											<span className="text-xs text-muted-foreground">Cinquin-maeva</span>
