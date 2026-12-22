@@ -31,10 +31,10 @@ test('toutes les pages du sitemap', async ({ page, problems, request, isMobile }
 			await expect.soft.poll(() => imagesNotShown(page), `images non affichées sur ${path}`).toEqual([])
 			await expect.soft.poll(() => blocksStillHidden(page), `blocs restés invisibles sur ${path}`).toEqual([])
 			if (isMobile) {
-				const overflow = await page.evaluate(
-					() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-				)
-				expect.soft(overflow, `débordement horizontal de ${path}, en pixels`).toBeLessThanOrEqual(0)
+				// Mesuré sur <body> : il masque ce qui dépasse (global.css), la page ne défile donc jamais de côté, mais le
+				// contenu est coupé. Tolérance : la photo inclinée de l'accueil dépasse de 8 px, sans gêne.
+				const overflow = await page.evaluate(() => document.body.scrollWidth - document.body.clientWidth)
+				expect.soft(overflow, `contenu coupé à droite sur ${path}, en pixels`).toBeLessThanOrEqual(16)
 			}
 			expect.soft(problems.splice(0), `erreurs du navigateur sur ${path}`).toEqual([])
 		})
