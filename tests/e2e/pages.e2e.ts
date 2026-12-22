@@ -1,6 +1,6 @@
 /** Toutes les pages publiques, en bureau et en mobile : affichées en entier, sans erreur dans le navigateur. */
 import { SMOKE } from '../smoke/fixtures'
-import { blocksStillHidden, expect, imagesNotShown, scrollToEnd, test } from './site'
+import { blocksStillHidden, expect, imagesNotShown, SITE_STYLES, scrollToEnd, siteStyles, test } from './site'
 
 test('toutes les pages du sitemap', async ({ page, problems, request, isMobile }) => {
 	test.setTimeout(180_000)
@@ -27,6 +27,7 @@ test('toutes les pages du sitemap', async ({ page, problems, request, isMobile }
 			expect.soft(response?.status(), `statut de ${path}`).toBe(200)
 			await expect.soft(page, `titre de ${path}`).toHaveTitle(/Maeva/)
 			await expect.soft(page.locator('h1'), `h1 de ${path}`).toHaveText(/\S/)
+			expect.soft(await siteStyles(page), `styles de ${path}`).toEqual(SITE_STYLES)
 			await scrollToEnd(page)
 			await expect.soft.poll(() => imagesNotShown(page), `images non affichées sur ${path}`).toEqual([])
 			await expect.soft.poll(() => blocksStillHidden(page), `blocs restés invisibles sur ${path}`).toEqual([])
@@ -65,6 +66,8 @@ test('menu, paillettes et photo en grand', async ({ page, problems }) => {
 test('page de connexion de l’admin', async ({ page, problems }) => {
 	expect((await page.goto('/admin/login'))?.status()).toBe(200)
 	await expect(page.locator('input[name="password"]')).toBeVisible()
+	// L'admin a sa propre feuille de style, celle de Payload.
+	await expect(page.locator('.template-minimal')).toHaveCSS('display', 'flex')
 	expect(problems).toEqual([])
 })
 
@@ -79,6 +82,7 @@ test('page introuvable', async ({ page, problems, baseURL }) => {
 	const path = '/zzz-nexiste-pas'
 	expect((await page.goto(path))?.status()).toBe(404)
 	await expect(page.locator('h1')).toHaveText(/\S/)
+	expect(await siteStyles(page)).toEqual(SITE_STYLES)
 	// Le seul échec attendu est celui de la page elle-même.
 	expect(problems).toEqual([`réponse 404 : ${baseURL}${path}`])
 })
