@@ -1,5 +1,5 @@
 /** Page de test commune aux parcours : réseau extérieur coupé et erreurs du navigateur relevées. */
-import { test as base, type Page, type Route } from '@playwright/test'
+import { test as base, expect, type Page, type Route } from '@playwright/test'
 import { baseURL } from './playwright.config'
 
 const site = new URL(baseURL)
@@ -66,7 +66,7 @@ export const test = base.extend<{ problems: string[] }>({
 	problems: async ({ page }, use) => use(watch(page)),
 })
 
-export { expect } from '@playwright/test'
+export { expect }
 
 /** Descend toute la page, écran par écran, comme un visiteur : charge les images et joue les animations. */
 export async function scrollToEnd(page: Page) {
@@ -96,4 +96,19 @@ export function blocksStillHidden(page: Page) {
 			.filter(block => block.checkVisibility() && Number(getComputedStyle(block).opacity) < 0.99)
 			.map(block => (block.textContent || block.outerHTML).trim().slice(0, 80))
 	)
+}
+
+/** Styles calculés que seule la feuille du site donne : une feuille vide ou incomplète laisse les textes et les statuts 200. */
+export function siteStyles(page: Page) {
+	return page.evaluate(() => {
+		const { fontFamily, backgroundColor } = getComputedStyle(document.body)
+		const footer = document.querySelector('footer > div')
+		return { fontFamily, backgroundColor, footer: footer && getComputedStyle(footer).display }
+	})
+}
+
+export const SITE_STYLES = {
+	fontFamily: expect.stringContaining('Kalam'),
+	backgroundColor: expect.not.stringContaining('rgba(0, 0, 0, 0)'),
+	footer: 'grid',
 }
