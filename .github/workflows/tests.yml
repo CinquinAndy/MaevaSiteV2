@@ -44,9 +44,27 @@ jobs:
         run: |
           bun run generate:importmap
           git diff --exit-code -- 'src/app/(payload)/admin/importMap.js'
+      - name: Migrations à jour
+        # Le test de fumée crée son schéma par le « push » de Payload : lui seul ne verrait pas qu'une mise à jour
+        # demande une colonne qu'aucune migration n'ajoute en production. Compare le code au dernier instantané de
+        # src/migrations, sans base. Trois conditions, car aucune ne suffit : un champ renommé sort en 13 sans créer
+        # de fichier, et la CLI de Payload peut sortir en 0 sans avoir rien fait (voir src/scripts/migrate.ts).
+        env:
+          DATABASE_URI: postgres://ci:ci@127.0.0.1:1/ci
+          PAYLOAD_SECRET: ci-secret-not-a-real-one
+        run: |
+          code=0
+          timeout 120 bunx payload migrate:create ci-check --skip-empty </dev/null > migrate.log 2>&1 || code=$?
+          changed=$(git status --porcelain -- src/migrations)
+          if [ "$code" -ne 0 ] || [ -n "$changed" ] || ! grep --quiet 'DOWN statements generation complete' migrate.log; then
+            cat migrate.log
+            echo "Code de sortie : $code. Fichiers changés : ${changed:-aucun}."
+            echo "Le schéma de Payload a changé sans migration : la créer avec « bun payload migrate:create »." && exit 1
+          fi
 
   # Test de fumée : l'image Docker de production est construite puis démarrée, avec une base PostgreSQL et un
-  # stockage S3 jetables, et les pages principales sont interrogées (tests/smoke/check.ts).
+  # stockage S3 jetables. Les pages principales sont interrogées (tests/smoke/check.ts), puis le site est parcouru
+  # dans un vrai navigateur (tests/e2e).
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -82,6 +100,8 @@ jobs:
       S3_SECRET_ACCESS_KEY: smoke
       S3_REGION: us-east-1
       NEXT_PUBLIC_SERVER_URL: http://127.0.0.1:3000
+      # Faux Resend, lancé par tests/e2e/contact.e2e.ts : aucun e-mail ne part.
+      RESEND_BASE_URL: http://127.0.0.1:4010
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -123,11 +143,15 @@ jobs:
           .
       - name: Démarrage du conteneur, attente du HEALTHCHECK
         # C'est le contrôle que Coolify attend au déploiement : « healthy », sinon l'ancien conteneur reste.
+        env:
+          RESEND_TOKEN: re_smoke_not_a_real_one
+          # Clé secrète de test publique de Cloudflare, qui accepte le jeton factice du parcours de contact.
+          TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
         run: |
           docker run --detach --name smoke-app --network host \
             --env DATABASE_URI --env PAYLOAD_SECRET --env REVALIDATE_SECRET \
             --env S3_BUCKET --env S3_ENDPOINT --env S3_ACCESS_KEY_ID --env S3_SECRET_ACCESS_KEY --env S3_REGION \
-            --env NEXT_PUBLIC_SERVER_URL \
+            --env NEXT_PUBLIC_SERVER_URL --env RESEND_BASE_URL --env RESEND_TOKEN --env TURNSTILE_SECRET_KEY \
             smoke-app
           for i in $(seq 1 90); do
             status=$(docker inspect --format '{{.State.Health.Status}}' smoke-app)
@@ -138,6 +162,11 @@ jobs:
           echo "Le conteneur n'est pas sain (état : $status)." && exit 1
       - name: Test de fumée (pages principales)
         run: bun tests/smoke/check.ts http://127.0.0.1:3000
+      - name: Navigateur (Chromium)
+        run: bunx playwright install --with-deps chromium
+      - name: Parcours dans le navigateur (pages, contact, admin)
+        # Avant la lecture du journal du serveur : les erreurs que le navigateur y provoque comptent aussi.
+        run: bunx playwright test --config tests/e2e/playwright.config.ts
       - name: Aucune erreur dans le journal du serveur
         run: |
           docker logs smoke-app > server.log 2>&1
