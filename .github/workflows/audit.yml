@@ -1,0 +1,39 @@
+name: Audit des dépendances
+
+# Dependabot ne signale rien sur ce dépôt alors que `bun audit` trouve des failles. Jamais exigé pour fusionner :
+# un nouvel avis bloquerait toutes les PR, même celle qui le corrige. En échec, GitHub prévient par e-mail.
+on:
+  schedule:
+    - cron: "17 5 * * 1" # lundi matin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Failles élevées ou critiques dans bun.lock
+        # Avis ignorés : version imposée par un paquet parent, et code touché jamais appelé ici. À retirer dès que
+        # le parent suit.
+        # - GHSA-hrxw-jjj6-2g2j : dompurify, figé par monaco-editor (éditeur de code de l'admin de Payload). Ne
+        #   concerne que l'option SAFE_FOR_TEMPLATES, que monaco-editor n'utilise pas. Corrigé en 3.5.0.
+        # - GHSA-834v-8h66-3h79 et GHSA-c8p4-j97h-3vg8 : happy-dom, demandé en ^20 par @lexical/headless. Chargé
+        #   seulement par « @lexical/headless/dom », que Payload n'importe pas. Corrigés en 21.0.4 et 21.0.0.
+        run: >-
+          bun audit --audit-level=high
+          --ignore GHSA-hrxw-jjj6-2g2j
+          --ignore GHSA-834v-8h66-3h79
+          --ignore GHSA-c8p4-j97h-3vg8
