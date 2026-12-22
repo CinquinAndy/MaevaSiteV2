@@ -4,6 +4,8 @@
 	"minimumReleaseAge": "3 days",
 	"internalChecksFilter": "strict",
 	"prConcurrentLimit": 20,
+	"prHourlyLimit": 0,
+	"platformAutomerge": false,
 	"osvVulnerabilityAlerts": true,
 	"vulnerabilityAlerts": {
 		"enabled": true,
@@ -44,6 +46,32 @@
 			"description": "Remplacement d'un paquet par un autre : jamais fusionné seul",
 			"matchUpdateTypes": ["replacement"],
 			"automerge": false
+		},
+		{
+			"description": "Payload exige graphql 16 (« graphql: ^16.8.1 » dans payload et @payloadcms/next)",
+			"matchPackageNames": ["graphql"],
+			"allowedVersions": "<17"
+		},
+		{
+			"description": "Postgres de la CI : même version majeure que la base de production (17)",
+			"matchDatasources": ["docker"],
+			"matchPackageNames": ["postgres"],
+			"allowedVersions": "<18"
+		},
+		{
+			"description": "Le SDK IA et ses fournisseurs avancent ensemble",
+			"matchPackageNames": ["ai", "@ai-sdk/**"],
+			"groupName": "ai sdk"
+		},
+		{
+			"description": "Même version de bun dans package.json (packageManager) et dans l'image Docker",
+			"matchPackageNames": ["bun", "oven/bun"],
+			"groupName": "bun"
+		},
+		{
+			"description": "Même version de Node dans la CI et dans l'image Docker",
+			"matchPackageNames": ["node", "actions/node-versions"],
+			"groupName": "node"
 		}
 	]
 }

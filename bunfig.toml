@@ -1,0 +1,5 @@
+[install]
+# Trois jours d'âge minimum (en secondes) pour toute version ajoutée à bun.lock, dépendances indirectes comprises,
+# comme `minimumReleaseAge` de renovate.json, qui ne voit que les dépendances directes.
+# Correctif de sécurité urgent et plus récent : l'ajouter à `minimumReleaseAgeExcludes` le temps de la mise à jour.
+minimumReleaseAge = 259200

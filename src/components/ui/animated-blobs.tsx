@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { Blob1, Blob2, Blob3, Blob5, Blob8 } from '@/components/blobs/blobs'
 
 interface AnimatedBlobsProps {

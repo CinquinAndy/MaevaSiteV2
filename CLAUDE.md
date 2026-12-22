@@ -22,7 +22,7 @@ This is a Next.js 16 portfolio website for Maeva Cinquin, a professional makeup 
 - **Database:** PostgreSQL via `@payloadcms/db-postgres`
 - **Storage:** S3 via `@payloadcms/storage-s3`
 - **Styling:** Tailwind CSS 4.x with Radix UI components
-- **Animations:** GSAP, Framer Motion (motion), Three.js/React Three Fiber
+- **Animations:** Motion (`motion/react`), Three.js/React Three Fiber
 - **Email:** Resend with React Email templates
 - **AI Services:** Google AI SDK (Gemini), Forvoyez (alt text generation)
 - **Package Manager:** bun (1.4, `bun.lock`)
