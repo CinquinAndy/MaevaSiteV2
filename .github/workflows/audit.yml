@@ -31,7 +31,7 @@ jobs:
         # - GHSA-hrxw-jjj6-2g2j : dompurify, figé par monaco-editor (éditeur de code de l'admin de Payload). Ne
         #   concerne que l'option SAFE_FOR_TEMPLATES, que monaco-editor n'utilise pas. Corrigé en 3.5.0.
         # - GHSA-834v-8h66-3h79 et GHSA-c8p4-j97h-3vg8 : happy-dom, demandé en ^20 par @lexical/headless. Chargé
-        #   seulement par « @lexical/headless/dom », que Payload n'importe pas. Corrigés en 21.
+        #   seulement par « @lexical/headless/dom », que Payload n'importe pas. Corrigés en 21.0.4 et 21.0.0.
         run: >-
           bun audit --audit-level=high
           --ignore GHSA-hrxw-jjj6-2g2j
