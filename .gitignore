@@ -15,3 +15,5 @@ reviews-data/
 tsconfig.tsbuildinfo
 # Deployment id written by the Dockerfile (see src/scripts/build-ids.mjs)
 /.deployment-id
+# Traces d'échec de Playwright (tests/e2e)
+/test-results/

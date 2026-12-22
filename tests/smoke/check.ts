@@ -6,8 +6,8 @@
  * Lancement : `bun tests/smoke/check.ts http://127.0.0.1:3000`
  * (REVALIDATE_SECRET dans l'environnement pour tester aussi la régénération d'une page à la demande).
  *
- * Ce qu'il ne couvre pas : la connexion à l'admin, l'envoi du formulaire de contact (Turnstile, Resend),
- * le rendu dans un navigateur (JavaScript, WebGL), les services externes (Umami, Gemini, ForVoyez).
+ * Le rendu dans un navigateur, l'envoi du formulaire de contact et l'admin sont couverts par tests/e2e, lancé
+ * juste après sur le même conteneur. Non couverts : les vrais services externes (Umami, Gemini, ForVoyez).
  */
 import { SMOKE } from './fixtures'
 
