@@ -4,7 +4,7 @@ name: Audit des dépendances
 # un nouvel avis bloquerait toutes les PR, même celle qui le corrige. En échec, GitHub prévient par e-mail.
 on:
   schedule:
-    - cron: '17 5 * * 1' # lundi matin
+    - cron: "17 5 * * 1" # lundi matin
   workflow_dispatch:
 
 permissions:
