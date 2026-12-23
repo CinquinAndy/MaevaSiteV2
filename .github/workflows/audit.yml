@@ -32,8 +32,13 @@ jobs:
         #   concerne que l'option SAFE_FOR_TEMPLATES, que monaco-editor n'utilise pas. Corrigé en 3.5.0.
         # - GHSA-834v-8h66-3h79 et GHSA-c8p4-j97h-3vg8 : happy-dom, demandé en ^20 par @lexical/headless. Chargé
         #   seulement par « @lexical/headless/dom », que Payload n'importe pas. Corrigés en 21.0.4 et 21.0.0.
+        # - GHSA-42h4-gpjh-8xhf et GHSA-67qx-9g9r-35qr : domutils, demandé en ^3 par htmlparser2, lui-même tiré par
+        #   html-to-text (version texte des e-mails de react-email). Ne concernent que removeSubsets() et getFeed() :
+        #   html-to-text n'appelle que parseDocument(). Corrigés en 4.1.0, sans correctif en 3.x.
         run: >-
           bun audit --audit-level=high
           --ignore GHSA-hrxw-jjj6-2g2j
           --ignore GHSA-834v-8h66-3h79
           --ignore GHSA-c8p4-j97h-3vg8
+          --ignore GHSA-42h4-gpjh-8xhf
+          --ignore GHSA-67qx-9g9r-35qr
