@@ -112,3 +112,13 @@ export const SITE_STYLES = {
 	backgroundColor: expect.not.stringContaining('rgba(0, 0, 0, 0)'),
 	footer: 'grid',
 }
+
+/** Nombre de pixels du grand titre du bandeau qui sortent de l'écran à droite (0 sans bandeau). */
+export function titleCut(page: Page) {
+	return page.locator('.hero-title').evaluateAll(([title]) => {
+		if (!title) return 0
+		const range = document.createRange()
+		range.selectNodeContents(title)
+		return Math.max(0, Math.round(range.getBoundingClientRect().right - document.documentElement.clientWidth))
+	})
+}
