@@ -12,7 +12,7 @@ export function AboutSection() {
 			<Container>
 				<div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 					{/* Colonne gauche - Image */}
-					<SlideInFromLeft className="order-2 lg:order-1 rotate-6 max-sm:mx-[5%]">
+					<SlideInFromLeft className="order-2 lg:order-1 rotate-6">
 						<div className="relative aspect-[4/5] rounded-lg overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20">
 							{/* Placeholder pour l'image de Maeva */}
 							{/* <div className="absolute inset-0 flex items-center justify-center">

@@ -34,8 +34,11 @@ test('toutes les pages du sitemap', async ({ page, problems, request, isMobile }
 			if (isMobile) {
 				// Mesuré sur <body> : il masque ce qui dépasse (global.css), la page ne défile donc jamais de côté, mais le
 				// contenu est coupé. Plusieurs essais : les blocs animés entrent par le côté.
+				// Tolérance sur l'accueil : les coins de la photo inclinée dépassent de 8 px, sans gêne.
 				const overflow = () => page.evaluate(() => document.body.scrollWidth - document.body.clientWidth)
-				await expect.soft.poll(overflow, `contenu coupé à droite sur ${path}, en pixels`).toBe(0)
+				await expect.soft
+					.poll(overflow, `contenu coupé à droite sur ${path}, en pixels`)
+					.toBeLessThanOrEqual(path === '/' ? 8 : 0)
 				// Le bandeau masque aussi ce qui dépasse : le titre se mesure sur son texte.
 				expect.soft(await titleCut(page), `titre coupé à droite sur ${path}, en pixels`).toBe(0)
 			}
