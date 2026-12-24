@@ -1,6 +1,6 @@
 /** Toutes les pages publiques, en bureau et en mobile : affichées en entier, sans erreur dans le navigateur. */
 import { SMOKE } from '../smoke/fixtures'
-import { blocksStillHidden, expect, imagesNotShown, SITE_STYLES, scrollToEnd, siteStyles, test } from './site'
+import { blocksStillHidden, expect, imagesNotShown, SITE_STYLES, scrollToEnd, siteStyles, test, titleCut } from './site'
 
 test('toutes les pages du sitemap', async ({ page, problems, request, isMobile }) => {
 	test.setTimeout(180_000)
@@ -33,9 +33,14 @@ test('toutes les pages du sitemap', async ({ page, problems, request, isMobile }
 			await expect.soft.poll(() => blocksStillHidden(page), `blocs restés invisibles sur ${path}`).toEqual([])
 			if (isMobile) {
 				// Mesuré sur <body> : il masque ce qui dépasse (global.css), la page ne défile donc jamais de côté, mais le
-				// contenu est coupé. Tolérance : la photo inclinée de l'accueil dépasse de 8 px, sans gêne.
-				const overflow = await page.evaluate(() => document.body.scrollWidth - document.body.clientWidth)
-				expect.soft(overflow, `contenu coupé à droite sur ${path}, en pixels`).toBeLessThanOrEqual(16)
+				// contenu est coupé. Plusieurs essais : les blocs animés entrent par le côté.
+				// Tolérance sur l'accueil : les coins de la photo inclinée dépassent de 8 px, sans gêne.
+				const overflow = () => page.evaluate(() => document.body.scrollWidth - document.body.clientWidth)
+				await expect.soft
+					.poll(overflow, `contenu coupé à droite sur ${path}, en pixels`)
+					.toBeLessThanOrEqual(path === '/' ? 8 : 0)
+				// Le bandeau masque aussi ce qui dépasse : le titre se mesure sur son texte.
+				expect.soft(await titleCut(page), `titre coupé à droite sur ${path}, en pixels`).toBe(0)
 			}
 			expect.soft(problems.splice(0), `erreurs du navigateur sur ${path}`).toEqual([])
 		})

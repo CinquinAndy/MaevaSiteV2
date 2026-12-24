@@ -380,6 +380,11 @@ body {
 	-ms-overflow-style: none;
 }
 
+.payload-richtext {
+	/* Un mot plus long que l'écran passe à la ligne au lieu d'être coupé */
+	overflow-wrap: break-word;
+}
+
 .payload-richtext * {
 	@apply font-kalam;
 }
@@ -902,9 +907,11 @@ html.dark .gooey-nav-container {
 	}
 }
 
-/* En dessous de 600px */
+/* En dessous de 600px : plus le titre est long, plus il est petit, pour tenir dans l'écran.
+   Le décalage à gauche (-left-20) suit la taille quand elle diminue. */
 @media (max-width: 600px) {
 	.hero-title {
-		font-size: calc(var(--font-size-base) * 0.35);
+		font-size: min(calc(var(--font-size-base) * 0.35), calc(420vw / var(--title-length)));
+		left: max(-5rem, -0.48em);
 	}
 }

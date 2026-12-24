@@ -25,6 +25,7 @@ export default function Hero({
 				style={
 					{
 						'--font-size-base': `${fontSize}px`,
+						'--title-length': title.length,
 						lineHeight: `${lineHeight}`,
 					} as React.CSSProperties
 				}
