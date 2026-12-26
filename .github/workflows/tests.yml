@@ -71,7 +71,7 @@ jobs:
     services:
       postgres:
         # Même version que la base de production.
-        image: postgres:17-alpine
+        image: postgres:18-alpine
         env:
           POSTGRES_PASSWORD: smoke
           POSTGRES_DB: maeva
