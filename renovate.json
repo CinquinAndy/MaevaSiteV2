@@ -54,10 +54,10 @@
 			"allowedVersions": "<17"
 		},
 		{
-			"description": "Postgres de la CI : même version majeure que la base de production (17)",
+			"description": "Postgres de la CI : même version majeure que la base de production (18)",
 			"matchDatasources": ["docker"],
 			"matchPackageNames": ["postgres"],
-			"allowedVersions": "<18"
+			"allowedVersions": "<19"
 		},
 		{
 			"description": "Le SDK IA et ses fournisseurs avancent ensemble",

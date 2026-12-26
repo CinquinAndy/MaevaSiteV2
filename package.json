@@ -25,6 +25,12 @@
 		"sync:reviews": "bun scrape:reviews && bun clean:reviews && bun import:reviews sync && bun download:avatars && bun upload:avatars"
 	},
 	"packageManager": "bun@1.5.0",
+	"overrides": {
+		"dompurify": "3.5.2",
+		"domutils": "4.1.2",
+		"happy-dom": "21.0.4",
+		"postcss-selector-parser": "6.1.6"
+	},
 	"dependencies": {
 		"@ai-sdk/google": "4.0.149",
 		"@payloadcms/db-postgres": "3.97.0",
