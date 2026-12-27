@@ -29,7 +29,7 @@
 		"dompurify": "3.5.2",
 		"domutils": "4.1.2",
 		"happy-dom": "21.0.4",
-		"postcss-selector-parser": "6.1.6"
+		"postcss-selector-parser": "7.2.1"
 	},
 	"dependencies": {
 		"@ai-sdk/google": "4.0.149",
