@@ -28,7 +28,7 @@
         "cross-env": "10.1.0",
         "dotenv": "18.0.10",
         "embla-carousel-react": "8.6.0",
-        "graphql": "16.15.0",
+        "graphql": "16.16.0",
         "leaflet": "1.9.4",
         "lucide-react": "1.96.0",
         "motion": "15.0.3",
@@ -956,7 +956,7 @@
 
     "graceful-fs": ["graceful-fs@4.2.12", "", {}, "sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw=="],
 
-    "graphql": ["graphql@16.15.0", "", {}, "sha512-32kz9FecohDiC/tgcViwnRXM7HFBVTPiW7pHO+DikKOI5KjhU/jNULOReXsrFqt2WAYbE9xFXsTffJw6iTO8qw=="],
+    "graphql": ["graphql@16.16.0", "", {}, "sha512-WGNODt5x05hx391Zoqmeb5qW+4mXdkzXHWFlX5lA5i3x+ZHs79PSrBn4547uCfwOSRC0NtcBekmgQw2XS/2QQw=="],
 
     "graphql-http": ["graphql-http@1.23.3", "", { "peerDependencies": { "graphql": ">=0.11 <=17" } }, "sha512-DdHby2TZ6kngy2MdY1BHV6JjNtWhLR+FjJCDo/qa4Mrg6c7oSyoTkrp+VPc+wcasEiHTPNHjE00dSkkZuoXy8g=="],
 
