@@ -43,6 +43,16 @@
 			"automergeStrategy": "squash"
 		},
 		{
+			"description": "Nouvelle empreinte d'une image Docker sous la même étiquette (correctifs de Debian ou d'Alpine) : Renovate ne lui transmet pas de date de publication au moment de fusionner, et son contrôle renovate/stability-days resterait en attente pour toujours. Sur Docker Hub, le jour d'attente s'applique quand même avant l'ouverture de la PR : il compte depuis le dernier envoi de l'étiquette. Fusionnée seule une fois la CI verte, qui construit et démarre l'image. Le Dockerfile seulement.",
+			"matchDatasources": ["docker"],
+			"matchManagers": ["dockerfile"],
+			"matchUpdateTypes": ["digest"],
+			"minimumReleaseAgeBehaviour": "timestamp-optional",
+			"automerge": true,
+			"automergeType": "pr",
+			"automergeStrategy": "squash"
+		},
+		{
 			"description": "Version majeure : PR ouverte pour que la CI dise si elle casse, jamais fusionnée seule",
 			"matchUpdateTypes": ["major"],
 			"automerge": false,
