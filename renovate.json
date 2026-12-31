@@ -27,6 +27,12 @@
 	},
 	"packageRules": [
 		{
+			"description": "esbuild reste en 0.25 là où il n'est forcé que sous @esbuild-kit/core-utils, un vieil outil de drizzle-kit qui demande lui-même la 0.25. Le correctif de GHSA-67mh-4wv8-2f99 est déjà dedans.",
+			"matchDepTypes": ["overrides"],
+			"matchPackageNames": ["esbuild"],
+			"allowedVersions": "<0.26"
+		},
+		{
 			"description": "Version >= 1.0 : fusion automatique des mises à jour mineures et correctives, après le délai de 1 jour et quand la CI est verte",
 			"matchUpdateTypes": ["minor", "patch"],
 			"matchCurrentVersion": "!/^0/",
