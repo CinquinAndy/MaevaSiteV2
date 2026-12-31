@@ -1,4 +1,4 @@
-import { Body, Container, Head, Heading, Hr, Html, Preview, Section, Text } from '@react-email/components'
+import { Body, Container, Head, Heading, Hr, Html, Preview, Section, Text } from 'react-email'
 
 interface ContactFormEmailProps {
 	name: string
@@ -25,10 +25,10 @@ export const ContactFormEmail = ({
 	source,
 }: ContactFormEmailProps) => {
 	return (
-		<Html>
+		<Html lang="fr">
 			<Head />
 			<Preview>Nouvelle demande de contact de {name}</Preview>
-			<Body style={main}>
+			<Body lang="fr" style={main}>
 				<Container style={container}>
 					{/* Header with gradient background */}
 					<Section style={header}>
